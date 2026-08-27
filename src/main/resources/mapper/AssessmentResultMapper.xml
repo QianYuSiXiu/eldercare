@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AssessmentResultMapper">
+
+    <select id="selectById"
+            resultType="com.example.eldercare.entity.AssessmentResult">
+        SELECT
+        id,
+        user_id,
+        questionnaire_id,
+        answers,
+        rule_score,
+        ai_score,
+        ai_suggestion,
+        create_time,
+        update_time,
+        deleted
+        FROM assessment_result
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+    <select id="selectByUserId"
+            resultType="com.example.eldercare.entity.AssessmentResult">
+        SELECT
+        id,
+        user_id,
+        questionnaire_id,
+        answers,
+        rule_score,
+        ai_score,
+        ai_suggestion,
+        create_time,
+        update_time,
+        deleted
+        FROM assessment_result
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        ORDER BY create_time DESC, id DESC
+    </select>
+
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.AssessmentResult"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO assessment_result (
+            user_id,
+            questionnaire_id,
+            answers,
+            rule_score,
+            ai_score,
+            ai_suggestion,
+            create_time,
+            update_time,
+            deleted
+        ) VALUES (
+            #{userId},
+            #{questionnaireId},
+            #{answers},
+            #{ruleScore},
+            #{aiScore},
+            #{aiSuggestion},
+            NOW(),
+            NOW(),
+            0
+        )
+    </insert>
+
+    <update id="updateAiResult">
+        UPDATE assessment_result
+        SET ai_score = #{aiScore},
+            ai_suggestion = #{aiSuggestion},
+            update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+</mapper>

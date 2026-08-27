@@ -1,0 +1,9 @@
+spring:
+  ai:
+    openai:
+      base-url: https://api.siliconflow.cn/v1
+      api-key: sk-vpjxlkykpwamgpnzjwydzqxqouadhzmfroazthofmgucdgkd
+
+      chat:
+        model: Qwen/Qwen2.5-7B-Instruct
+        temperature: 0.3

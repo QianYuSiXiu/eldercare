@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: eldercare
+  profiles:
+    active: ai
+  datasource:
+    url: jdbc:mysql://localhost:3306/eldercare?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 54990200
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  # 告诉Mybatis那些xml文件在那
+  mapper-locations: classpath:mapper/*.xml
+  # 告诉Mybatisjava模型类在哪个包
+  type-aliases-package: com.example.eldercare.entity
+  # 开启下划线自动转驼峰
+  configuration:
+    map-underscore-to-camel-case: true
+
+
+
+# Redis 缓存配置
+data:
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 16
+        max-idle: 8
+        min-idle: 2
+        max-wait: 2000ms
+
+# JWT自定义配置
+jwt:
+  # Secret密钥至少256位（32 个字符以上），用于 HMAC-SHA256 签名计算
+  secret: eldercare-ai-community-management-system-jwt-secret-key-2026-secure
+  access-token-expire: 86400      # Access Token 有效期：24 小时（单位：秒）
+  refresh-token-expire: 604800    # Refresh Token 有效期：7 天（单位：秒）
+
+
+server:
+  port: 8080

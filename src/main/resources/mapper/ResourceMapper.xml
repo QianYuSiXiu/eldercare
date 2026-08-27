@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.ResourceMapper">
+
+    <select id="selectById"
+            parameterType="java.lang.Long"
+            resultType="com.example.eldercare.entity.Resource">
+        SELECT
+        id,
+        resource_code,
+        resource_name,
+        resource_type,
+        path,
+        parent_id,
+        sort_order,
+        create_time,
+        update_time,
+        deleted
+        FROM resource
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+</mapper>

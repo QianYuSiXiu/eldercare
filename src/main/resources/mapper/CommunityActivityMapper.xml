@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.CommunityActivityMapper">
+
+    <resultMap id="CommunityActivityResultMap"
+               type="com.example.eldercare.entity.CommunityActivity">
+
+        <id property="id" column="id"/>
+
+        <result property="title" column="title"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="content" column="content"/>
+        <result property="location" column="location"/>
+
+        <result property="registrationStartTime"
+                column="registration_start_time"/>
+
+        <result property="registrationEndTime"
+                column="registration_end_time"/>
+
+        <result property="activityStartTime"
+                column="activity_start_time"/>
+
+        <result property="activityEndTime"
+                column="activity_end_time"/>
+
+        <result property="maxParticipants"
+                column="max_participants"/>
+
+        <result property="currentParticipants"
+                column="current_participants"/>
+
+        <result property="status"
+                column="status"/>
+
+        <result property="createTime"
+                column="create_time"/>
+
+        <result property="updateTime"
+                column="update_time"/>
+
+        <result property="deleted"
+                column="deleted"/>
+
+    </resultMap>
+
+
+    <!-- 查询社区活动列表：展示所有未删除且非草稿的活动，包括已结束/进行中/报名中 -->
+    <select id="selectAvailableActivities"
+            resultMap="CommunityActivityResultMap">
+
+        SELECT
+        id,
+        title,
+        cover_url,
+        content,
+        location,
+        registration_start_time,
+        registration_end_time,
+        activity_start_time,
+        activity_end_time,
+        max_participants,
+        current_participants,
+        status,
+        create_time,
+        update_time,
+        deleted
+        FROM community_activity
+        WHERE deleted = 0
+          AND status != '草稿'
+        ORDER BY activity_start_time DESC
+
+    </select>
+
+
+    <!-- 根据id查询活动详情 -->
+    <select id="selectById"
+            resultMap="CommunityActivityResultMap">
+
+        SELECT
+        id,
+        title,
+        cover_url,
+        content,
+        location,
+        registration_start_time,
+        registration_end_time,
+        activity_start_time,
+        activity_end_time,
+        max_participants,
+        current_participants,
+        status,
+        create_time,
+        update_time,
+        deleted
+        FROM community_activity
+        WHERE id = #{id}
+        AND deleted = 0
+
+    </select>
+
+
+    <!-- 原子增加报名人数 -->
+    <update id="incrementParticipants">
+
+        UPDATE community_activity
+        SET current_participants = current_participants + 1
+        WHERE id = #{id}
+        AND deleted = 0
+        AND status = '报名中'
+        AND registration_start_time &lt;= NOW()
+        AND registration_end_time >= NOW()
+        AND current_participants &lt; max_participants
+
+    </update>
+
+
+    <!-- 原子减少报名人数 -->
+    <update id="decrementParticipants">
+
+        UPDATE community_activity
+        SET current_participants = current_participants - 1
+        WHERE id = #{id}
+        AND deleted = 0
+        AND current_participants > 0
+
+    </update>
+
+</mapper>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AdminActivityMapper">
+
+    <!-- 查询所有未删除活动列表 -->
+    <select id="selectList"
+            resultType="com.example.eldercare.entity.CommunityActivity">
+        SELECT
+        id,
+        title,
+        cover_url,
+        content,
+        registration_start_time,
+        registration_end_time,
+        activity_start_time,
+        activity_end_time,
+        max_participants,
+        status,
+        create_time,
+        update_time,
+        deleted
+        FROM community_activity
+        WHERE deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据 ID 查询活动详情 -->
+    <select id="selectById"
+            resultType="com.example.eldercare.entity.CommunityActivity">
+        SELECT
+        id,
+        title,
+        cover_url,
+        content,
+        registration_start_time,
+        registration_end_time,
+        activity_start_time,
+        activity_end_time,
+        max_participants,
+        status,
+        create_time,
+        update_time,
+        deleted
+        FROM community_activity
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+    <!-- 新增活动 -->
+    <insert id="insert">
+        INSERT INTO community_activity (
+        title,
+        cover_url,
+        content,
+        registration_start_time,
+        registration_end_time,
+        activity_start_time,
+        activity_end_time,
+        max_participants,
+        status,
+        deleted
+        )
+        VALUES (
+        #{dto.title},
+        #{dto.coverUrl},
+        #{dto.content},
+        #{dto.registrationStartTime},
+        #{dto.registrationEndTime},
+        #{dto.activityStartTime},
+        #{dto.activityEndTime},
+        #{dto.maxParticipants},
+        '报名中',
+        0
+        )
+    </insert>
+
+    <!-- 修改活动信息 -->
+    <update id="update">
+        UPDATE community_activity
+        SET
+        title = #{dto.title},
+        cover_url = #{dto.coverUrl},
+        content = #{dto.content},
+        registration_start_time = #{dto.registrationStartTime},
+        registration_end_time = #{dto.registrationEndTime},
+        activity_start_time = #{dto.activityStartTime},
+        activity_end_time = #{dto.activityEndTime},
+        max_participants = #{dto.maxParticipants},
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+    <!-- 逻辑删除活动 -->
+    <update id="delete">
+        UPDATE community_activity
+        SET
+        deleted = 1,
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+    <!-- 联表查询活动报名人员名单 -->
+    <select id="selectRegistrations"
+            resultType="com.example.eldercare.admin.vo.ActivityRegistrationVO">
+        SELECT
+        ar.id,
+        ar.user_id,
+        u.phone,
+        u.real_name,
+        ar.check_in_status  AS status,            <!-- 🌟 修正列名为 check_in_status -->
+        ar.create_time AS registration_time,
+        ar.check_in_time    AS checkInTime
+        FROM activity_registration ar
+        INNER JOIN user u
+            ON u.id = ar.user_id
+            AND u.deleted = 0
+        WHERE ar.activity_id = #{activityId}
+            AND ar.deleted = 0                     <!-- 🌟 过滤已取消报名的记录 -->
+        ORDER BY ar.create_time DESC
+    </select>
+
+</mapper>

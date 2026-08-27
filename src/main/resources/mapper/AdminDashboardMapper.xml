@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AdminDashboardMapper">
+
+    <!-- 1. 会员总数 -->
+    <select id="countMembers" resultType="long">
+        SELECT COUNT(*)
+        FROM user
+        WHERE role = 'MEMBER'
+        AND deleted = 0
+    </select>
+
+    <!-- 2. 今日新增会员 -->
+    <select id="countNewMembers" resultType="long">
+        SELECT COUNT(*)
+        FROM user
+        WHERE role = 'MEMBER'
+        AND deleted = 0
+        AND create_time &gt;= #{start}
+        AND create_time &lt; #{end}
+    </select>
+
+    <!-- 3. 今日预约数 -->
+    <select id="countTodayAppointments" resultType="long">
+        SELECT COUNT(*)
+        FROM appointment
+        WHERE deleted = 0
+        AND create_time &gt;= #{start}
+        AND create_time &lt; #{end}
+    </select>
+
+    <!-- 4. 今日活动报名数 -->
+    <select id="countTodayActivityRegistrations" resultType="long">
+        SELECT COUNT(*)
+        FROM activity_registration
+        WHERE deleted = 0
+        AND create_time &gt;= #{start}
+        AND create_time &lt; #{end}
+    </select>
+
+    <!-- 5. 待完成预约数 -->
+    <select id="countPendingAppointments" resultType="long">
+        SELECT COUNT(*)
+        FROM appointment
+        WHERE deleted = 0
+        AND status IN ('待确认', '已确认')
+    </select>
+
+</mapper>

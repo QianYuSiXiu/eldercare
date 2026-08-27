@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.SysDictMapper">
+
+    <resultMap id="SysDictMap" type="com.example.eldercare.entity.SysDict">
+        <id property="id" column="id"/>
+        <result property="dictType" column="dict_type"/>
+        <result property="dictCode" column="dict_code"/>
+        <result property="dictName" column="dict_name"/>
+        <result property="dictValue" column="dict_value"/>
+        <result property="status" column="status"/>
+        <result property="sortNo" column="sort_no"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectList" resultMap="SysDictMap">
+        SELECT
+            id,
+            dict_type,
+            dict_code,
+            dict_name,
+            dict_value,
+            status,
+            sort_no,
+            remark,
+            create_time,
+            update_time
+        FROM sys_dict
+        <where>
+            <if test="dictType != null and dictType != ''">
+                dict_type = #{dictType}
+            </if>
+        </where>
+        ORDER BY sort_no ASC, id ASC
+    </select>
+
+    <select id="selectById" resultMap="SysDictMap">
+        SELECT
+            id,
+            dict_type,
+            dict_code,
+            dict_name,
+            dict_value,
+            status,
+            sort_no,
+            remark,
+            create_time,
+            update_time
+        FROM sys_dict
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByTypeAndCode" resultMap="SysDictMap">
+        SELECT
+            id,
+            dict_type,
+            dict_code,
+            dict_name,
+            dict_value,
+            status,
+            sort_no,
+            remark,
+            create_time,
+            update_time
+        FROM sys_dict
+        WHERE dict_type = #{dictType}
+          AND dict_code = #{dictCode}
+    </select>
+
+    <insert id="insert" parameterType="com.example.eldercare.entity.SysDict" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_dict (
+            dict_type,
+            dict_code,
+            dict_name,
+            dict_value,
+            status,
+            sort_no,
+            remark,
+            create_time,
+            update_time
+        ) VALUES (
+            #{dictType},
+            #{dictCode},
+            #{dictName},
+            #{dictValue},
+            #{status},
+            #{sortNo},
+            #{remark},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.example.eldercare.entity.SysDict">
+        UPDATE sys_dict
+        SET
+            dict_type = #{dictType},
+            dict_code = #{dictCode},
+            dict_name = #{dictName},
+            dict_value = #{dictValue},
+            status = #{status},
+            sort_no = #{sortNo},
+            remark = #{remark},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_dict
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

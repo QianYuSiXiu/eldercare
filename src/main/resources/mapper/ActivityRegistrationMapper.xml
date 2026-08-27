@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.ActivityRegistrationMapper">
+
+<!-- 它是「数据库字段」与「Java 实体类属性」之间的“显式映射字典”。
+    告诉 MyBatis 怎么把从 MySQL 查出来的列（Column），
+    精确塞进 Java 对象的属性（Property）里。-->
+    <resultMap id="ActivityRegistrationResultMap"
+               type="com.example.eldercare.entity.ActivityRegistration">
+
+        <id property="id" column="id"/>
+
+        <result property="userId" column="user_id"/>
+        <result property="activityId" column="activity_id"/>
+
+        <result property="checkInStatus"
+                column="check_in_status"/>
+
+        <result property="checkInTime"
+                column="check_in_time"/>
+
+        <result property="createTime"
+                column="create_time"/>
+
+        <result property="updateTime"
+                column="update_time"/>
+
+        <result property="deleted"
+                column="deleted"/>
+
+    </resultMap>
+
+
+    <!-- 查询用户是否已经报名 -->
+    <select id="selectByUserAndActivity"
+            resultMap="ActivityRegistrationResultMap">
+
+        SELECT
+        id,
+        user_id,
+        activity_id,
+        check_in_status,
+        check_in_time,
+        create_time,
+        update_time,
+        deleted
+        FROM activity_registration
+        WHERE user_id = #{userId}
+        AND activity_id = #{activityId}
+        AND deleted = 0
+        LIMIT 1
+
+    </select>
+
+
+    <!-- 新增报名 (补全 create_time 与 update_time) -->
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.ActivityRegistration"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO activity_registration (
+        user_id,
+        activity_id,
+        check_in_status,
+        create_time,
+        update_time,
+        deleted
+        )
+        VALUES (
+        #{userId},
+        #{activityId},
+        '未签到', NOW(), NOW(), 0
+        )
+    </insert>
+
+
+    <!-- 取消报名 -->
+    <update id="cancelRegistration">
+
+        UPDATE activity_registration
+        SET deleted = 1
+        WHERE user_id = #{userId}
+        AND activity_id = #{activityId}
+        AND deleted = 0
+
+    </update>
+
+
+    <!-- 查询我的活动 -->
+    <select id="selectMyActivities"
+            resultType="com.example.eldercare.core.vo.ActivityRegistrationVO">
+
+        SELECT
+        ar.id,
+        ar.activity_id,
+        ca.title,
+        ca.location,
+        ca.activity_start_time,
+        ca.activity_end_time,
+        ar.check_in_status,
+        ar.check_in_time,
+        ar.create_time
+        FROM activity_registration ar
+        INNER JOIN community_activity ca
+        ON ar.activity_id = ca.id
+        WHERE ar.user_id = #{userId}
+        AND ar.deleted = 0
+        AND ca.deleted = 0
+        ORDER BY ca.activity_start_time ASC
+
+    </select>
+
+</mapper>

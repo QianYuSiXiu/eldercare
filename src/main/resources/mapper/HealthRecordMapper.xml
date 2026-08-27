@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.HealthRecordMapper">
+
+
+    <sql id="Base_Column_List">
+        id, user_id, systolic, diastolic, blood_sugar,
+        heart_rate, weight, bmi, memo, recorded_time,
+        create_time, update_time, deleted
+    </sql>
+
+    <!--  新增健康记录  -->
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.HealthRecord"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO health_record(
+            user_id, systolic, diastolic, blood_sugar,
+            heart_rate, weight, bmi, memo,
+            recorded_time, create_time, update_time, deleted
+        )
+        VALUES(
+            #{userId}, #{systolic}, #{diastolic}, #{bloodSugar},
+            #{heartRate}, #{weight}, #{bmi}, #{memo},
+            #{recordedTime},  NOW(), NOW(), 0
+        )
+    </insert>
+
+    <!--  查询当前用户历史健康记录  -->
+    <select id="selectByUserId"
+            resultType="com.example.eldercare.entity.HealthRecord">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM health_record
+        WHERE user_id = #{userId}
+            AND deleted = 0
+    </select>
+
+    <!--  查询当前用户最近六个月健康指标统计  -->
+    <select id="selectTrend"
+            resultType="com.example.eldercare.core.vo.HealthTrendVO">
+        WITH filtered_records AS (
+        SELECT
+            systolic, diastolic, blood_sugar, heart_rate, weight, bmi
+        FROM health_record
+        WHERE user_id = #{userId}
+            AND deleted = 0
+            AND recorded_time &gt;= #{startTime}
+            AND recorded_time &lt; #{endTime}
+        )
+        SELECT 'systolic'   AS indicator, AVG(systolic)    AS average, MAX(systolic)    AS max, MIN(systolic)    AS min FROM filtered_records WHERE systolic IS NOT NULL
+        UNION ALL
+        SELECT 'diastolic'  AS indicator, AVG(diastolic)   AS average, MAX(diastolic)   AS max, MIN(diastolic)   AS min FROM filtered_records WHERE diastolic IS NOT NULL
+        UNION ALL
+        SELECT 'bloodSugar' AS indicator, AVG(blood_sugar) AS average, MAX(blood_sugar) AS max, MIN(blood_sugar) AS min FROM filtered_records WHERE blood_sugar IS NOT NULL
+        UNION ALL
+        SELECT 'heartRate'  AS indicator, AVG(heart_rate)  AS average, MAX(heart_rate)  AS max, MIN(heart_rate)  AS min FROM filtered_records WHERE heart_rate IS NOT NULL
+        UNION ALL
+        SELECT 'weight'     AS indicator, AVG(weight)      AS average, MAX(weight)      AS max, MIN(weight)      AS min FROM filtered_records WHERE weight IS NOT NULL
+        UNION ALL
+        SELECT 'bmi'        AS indicator, AVG(bmi)         AS average, MAX(bmi)         AS max, MIN(bmi)         AS min FROM filtered_records WHERE bmi IS NOT NULL
+    </select>
+
+    <!--  查询当前用户最新一条健康记录  -->
+    <select id="selectLatestByUserId"
+            resultType="com.example.eldercare.entity.HealthRecord">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM health_record
+        WHERE user_id = #{userId}
+            AND deleted = 0
+        ORDER BY recorded_time DESC, id DESC
+        LIMIT 1
+    </select>
+
+    <!--  查询当前用户最近 N 条健康记录  -->
+    <select id="selectRecentByUserId"
+            resultType="com.example.eldercare.entity.HealthRecord">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM health_record
+        WHERE user_id = #{userId}
+            AND deleted = 0
+        ORDER BY recorded_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

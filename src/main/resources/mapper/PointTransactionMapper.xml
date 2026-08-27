@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.PointTransactionMapper">
+
+    <resultMap id="PointTransactionResultMap"
+               type="com.example.eldercare.entity.PointTransaction">
+
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="type" column="type"/>
+        <result property="changeAmount" column="change_amount"/>
+        <result property="balanceAfter" column="balance_after"/>
+        <result property="remainAmount" column="remain_amount"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="batchTxId" column="batch_tx_id"/>
+        <result property="description" column="description"/>
+        <result property="refId" column="ref_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+
+    <!--
+        FIFO 查询
+        最早获得的积分批次优先。
+    -->
+    <select id="selectAvailableBatches"
+            resultMap="PointTransactionResultMap">
+        SELECT
+        id,
+        user_id,
+        type,
+        change_amount,
+        balance_after,
+        remain_amount,
+        expire_time,
+        batch_tx_id,
+        description,
+        ref_id,
+        create_time,
+        update_time,
+        deleted
+        FROM point_transaction
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        AND change_amount > 0
+        AND remain_amount > 0
+        AND (
+        expire_time IS NULL
+        OR expire_time > NOW()
+        )
+        ORDER BY create_time ASC, id ASC
+    </select>
+
+
+    <!--
+        原子扣减积分批次
+        不是简单：remain_amount = remain_amount - amount
+        而是增加：remain_amount >= amount防止并发情况下扣成负数。
+    -->
+    <update id="decreaseRemainAmount">
+        UPDATE point_transaction
+        SET remain_amount = remain_amount - #{amount},
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+        AND remain_amount >= #{amount}
+    </update>
+
+
+    <!-- 新增积分流水 -->
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.PointTransaction"
+            useGeneratedKeys="true"
+            keyProperty="id">
+
+        INSERT INTO point_transaction (
+        user_id,
+        type,
+        change_amount,
+        balance_after,
+        remain_amount,
+        expire_time,
+        batch_tx_id,
+        description,
+        ref_id,
+        deleted
+        )
+        VALUES (
+        #{userId},
+        #{type},
+        #{changeAmount},
+        #{balanceAfter},
+        #{remainAmount},
+        #{expireTime},
+        #{batchTxId},
+        #{description},
+        #{refId},
+        0
+        )
+    </insert>
+
+
+    <!-- 查询某次预约产生的积分消费流水 -->
+    <select id="selectConsumptionByRefId"
+            resultMap="PointTransactionResultMap">
+        SELECT
+        id,
+        user_id,
+        type,
+        change_amount,
+        balance_after,
+        remain_amount,
+        expire_time,
+        batch_tx_id,
+        description,
+        ref_id,
+        create_time,
+        update_time,
+        deleted
+        FROM point_transaction
+        WHERE user_id = #{userId}
+        AND ref_id = #{refId}
+        AND type = '体检预约'
+        AND change_amount &lt; 0
+        AND deleted = 0
+        ORDER BY id ASC
+    </select>
+
+
+    <!-- 取消预约时删除消费流水 -->
+    <update id="deleteConsumption">
+        UPDATE point_transaction
+        SET deleted = 1,
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+
+    <!-- 退还原积分批次 -->
+    <update id="increaseRemainAmount">
+        UPDATE point_transaction
+        SET remain_amount = remain_amount + #{amount},
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+    <select id="selectByUserId"
+            resultMap="PointTransactionResultMap">
+        SELECT
+        id,
+        user_id,
+        type,
+        change_amount,
+        balance_after,
+        remain_amount,
+        expire_time,
+        batch_tx_id,
+        description,
+        ref_id,
+        create_time,
+        update_time,
+        deleted
+        FROM point_transaction
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        ORDER BY create_time DESC, id DESC
+    </select>
+
+    <!--  积分过期处理  -->
+    <select id="selectExpiredBatches"
+            resultMap="PointTransactionResultMap">
+        SELECT
+        id,
+        user_id,
+        type,
+        change_amount,
+        balance_after,
+        remain_amount,
+        expire_time,
+        batch_tx_id,
+        description,
+        ref_id,
+        create_time,
+        update_time,
+        deleted
+        FROM point_transaction
+        WHERE deleted = 0
+        AND change_amount > 0
+        AND remain_amount > 0
+        AND expire_time IS NOT NULL
+        AND expire_time &lt; NOW()
+        ORDER BY expire_time ASC, id ASC
+    </select>
+
+
+    <update id="expireBatch">
+        UPDATE point_transaction
+        SET
+        remain_amount = 0,
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+        AND remain_amount > 0
+        AND expire_time &lt; NOW()
+    </update>
+
+</mapper>

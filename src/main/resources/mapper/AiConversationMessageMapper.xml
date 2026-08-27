@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AiConversationMessageMapper">
+
+    <sql id="Base_Column_List">
+        id,
+        session_id,
+        user_id,
+        role,
+        message,
+        create_time,
+        update_time,
+        deleted
+    </sql>
+
+    <select id="selectById"
+            resultType="com.example.eldercare.entity.AiConversationMessage">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_conversation_message
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.AiConversationMessage"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO ai_conversation_message (
+            session_id,
+            user_id,
+            role,
+            message,
+            create_time,
+            update_time,
+            deleted
+        ) VALUES (
+            #{sessionId},
+            #{userId},
+            #{role},
+            #{message},
+            NOW(),
+            NOW(),
+            0
+        )
+    </insert>
+
+    <select id="selectBySessionId"
+            resultType="com.example.eldercare.entity.AiConversationMessage">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ai_conversation_message
+        WHERE session_id = #{sessionId}
+        AND deleted = 0
+        ORDER BY create_time ASC, id ASC
+    </select>
+
+    <update id="softDeleteBySessionId">
+        UPDATE ai_conversation_message
+        SET deleted = 1,
+            update_time = NOW()
+        WHERE session_id = #{sessionId}
+        AND deleted = 0
+    </update>
+
+</mapper>

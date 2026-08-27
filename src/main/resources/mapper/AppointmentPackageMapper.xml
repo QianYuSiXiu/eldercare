@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AppointmentPackageMapper">
+
+    <!-- 抽象出来 -->
+    <sql id="Base_Column_List">
+        id,
+        name,
+        cover_url,
+        description,
+        price,
+        suitable_people,
+        items,
+        status,
+        create_time,
+        update_time,
+        deleted
+    </sql>
+
+    <select id="selectById"
+            parameterType="java.lang.Long"
+            resultType="com.example.eldercare.entity.AppointmentPackage">
+        SELECT
+            id, name, cover_url, description, price,
+            suitable_people, items, status, create_time, update_time, deleted
+        FROM appointment_package
+        WHERE id = #{id}
+          AND deleted = 0
+    </select>
+
+    <select id="selectEnabledPackages"
+            resultType="com.example.eldercare.entity.AppointmentPackage">
+        SELECT
+            id,
+            name,
+            cover_url,
+            description,
+            price,
+            suitable_people,
+            items,
+            status,
+            create_time,
+            update_time,
+            deleted
+        FROM appointment_package
+        WHERE deleted = 0
+          AND status = '启用'
+        ORDER BY id ASC
+    </select>
+
+    <!-- 管理端的新增接口方法 -->
+    <!-- 新增 -->
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.AppointmentPackage"
+            useGeneratedKeys="true"
+            keyProperty="id">
+
+        INSERT INTO appointment_package (
+        name,
+        cover_url,
+        description,
+        price,
+        suitable_people,
+        items,
+        status,
+        deleted,
+        create_time,
+        update_time
+        )
+        VALUES (
+        #{name},
+        #{coverUrl},
+        #{description},
+        #{price},
+        #{suitablePeople},
+        #{items},
+        #{status},
+        0,
+        NOW(),
+        NOW()
+        )
+
+    </insert>
+
+    <!-- 修改 -->
+    <update id="update"
+            parameterType="com.example.eldercare.entity.AppointmentPackage">
+
+        UPDATE appointment_package
+        SET
+        name = #{name},
+        cover_url = #{coverUrl},
+        description = #{description},
+        price = #{price},
+        suitable_people = #{suitablePeople},
+        items = #{items},
+        status = #{status},
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+
+    </update>
+
+    <!-- 逻辑删除 -->
+    <update id="deleteById">
+
+        UPDATE appointment_package
+        SET
+        deleted = 1,
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+
+    </update>
+
+
+</mapper>

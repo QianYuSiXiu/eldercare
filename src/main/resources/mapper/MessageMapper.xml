@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.MessageMapper">
+
+    <select id="selectById"
+            parameterType="java.lang.Long"
+            resultType="com.example.eldercare.entity.Message">
+        SELECT
+        id,
+        user_id,
+        title,
+        content,
+        type,
+        is_read,
+        create_time,
+        update_time,
+        deleted
+        FROM message
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.Message"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO message (
+            user_id,
+            title,
+            content,
+            type,
+            is_read,
+            deleted,
+            create_time,
+            update_time
+        ) VALUES (
+            #{userId},
+            #{title},
+            #{content},
+            #{type},
+            0,
+            0,
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <insert id="insertList">
+        INSERT INTO message (
+            user_id,
+            title,
+            content,
+            type,
+            is_read,
+            deleted,
+            create_time,
+            update_time
+        ) VALUES
+        <foreach collection="list" item="m" separator=",">
+            (
+            #{m.userId},
+            #{m.title},
+            #{m.content},
+            #{m.type},
+            0,
+            0,
+            NOW(),
+            NOW()
+            )
+        </foreach>
+    </insert>
+
+</mapper>

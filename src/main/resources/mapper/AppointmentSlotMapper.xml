@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AppointmentSlotMapper">
+
+    <select id="selectById"
+            parameterType="java.lang.Long"
+            resultType="com.example.eldercare.entity.AppointmentSlot">
+        SELECT
+            id, package_id, appoint_date, time_range, max_count,
+            current_count, status, create_time, update_time, deleted
+        FROM appointment_slot
+        WHERE id = #{id}
+            AND deleted = 0
+    </select>
+
+    <!--  查询某个套餐某一天的可预约时段  -->
+    <select id="selectAvailableSlots"
+            resultType="com.example.eldercare.entity.AppointmentSlot">
+        SELECT
+            id, package_id, appoint_date, time_range, max_count,
+            current_count, status, create_time, update_time, deleted
+        FROM appointment_slot
+        WHERE package_id = #{packageId}
+            AND appoint_date = #{appointDate}
+            AND deleted = 0
+    </select>
+
+    <!--  核心并发控制 SQL
+        不允许：SELECT current_coun t+ Java 判断 + UPDATE
+        而是将：
+        判断是否有名额 + 占用一个名额 合并成一个数据库原子操作  -->
+    <update id="incrementCurrentCount">
+        UPDATE appointment_slot
+        SET
+            status = CASE
+                WHEN current_count + 1 >= max_count
+                    THEN '已满'
+                ELSE '可预约'
+            END,
+            current_count = current_count + 1,
+            update_time = NOW()
+        WHERE id = #{slotId}
+            AND deleted = 0
+            AND status = '可预约'
+            AND current_count &lt; max_count
+    </update>
+<!--  < 必须写为 &lt;
+      <= 必须写为 &lt;=
+      > 建议写为 &gt;
+      >= 建议写为 &gt;=  -->
+    
+    <!--  取消预约，释放一个预约名额  -->
+    <update id="decrementCurrentCount">
+        UPDATE appointment_slot
+        SET
+            status = '可预约',
+            current_count = current_count - 1,
+            update_time = NOW()
+
+        WHERE id = #{slotId}
+            AND deleted = 0
+            AND current_count > 0
+    </update>
+
+
+<!--  ===========管理端新增==========  -->
+    <!-- 管理端查询指定套餐与日期的全量时段 (包括已满和已关闭) -->
+    <select id="selectByPackageAndDate"
+            resultType="com.example.eldercare.entity.AppointmentSlot">
+        SELECT
+        id, package_id, appoint_date, time_range,
+        max_count, current_count, status,
+        create_time, update_time, deleted
+        FROM appointment_slot
+        WHERE package_id = #{packageId}
+        AND appoint_date = #{appointDate}
+        AND deleted = 0
+        ORDER BY time_range ASC, id ASC
+    </select>
+
+    <!-- 插入预约时段 -->
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.AppointmentSlot"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO appointment_slot (
+        package_id, appoint_date, time_range,
+        max_count, current_count, status,
+        deleted, create_time, update_time
+        )
+        VALUES (
+        #{packageId}, #{appointDate}, #{timeRange},
+        #{maxCount}, #{currentCount}, #{status},
+        0, NOW(), NOW()
+        )
+    </insert>
+
+    <!-- 逻辑删除时段 -->
+    <update id="deleteById">
+        UPDATE appointment_slot
+        SET
+        deleted = 1,
+        status = '已关闭',
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+
+</mapper>

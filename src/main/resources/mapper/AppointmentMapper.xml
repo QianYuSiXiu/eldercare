@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AppointmentMapper">
+
+    <!-- 查询预约 -->
+    <select id="selectById"
+            resultType="com.example.eldercare.entity.Appointment">
+
+        SELECT
+        id,
+        user_id,
+        slot_id,
+        package_id,
+        status,
+        report_url,
+        original_filename,
+        report_upload_time,
+        upload_admin_id,
+        create_time,
+        update_time,
+        deleted
+        FROM appointment
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+
+    <!-- 查询当前用户的预约记录:通过 slot + package 联表，
+        直接返回前端需要的展示字段。 -->
+    <select id="selectMyAppointments"
+            resultType="com.example.eldercare.core.vo.AppointmentVO">
+
+        SELECT
+        a.id,
+        a.package_id AS packageId,
+        p.name AS packageName,
+        a.slot_id AS slotId,
+        s.appoint_date AS appointDate,
+        s.time_range AS timeRange,
+        a.status,
+        a.create_time AS createTime,
+        a.update_time AS updateTime
+
+        FROM appointment a
+
+        INNER JOIN appointment_slot s
+        ON a.slot_id = s.id
+
+        INNER JOIN appointment_package p
+        ON a.package_id = p.id
+
+        WHERE a.user_id = #{userId}
+        AND a.deleted = 0
+
+        ORDER BY
+        s.appoint_date DESC,
+        s.time_range DESC,
+        a.create_time DESC
+
+    </select>
+
+
+    <!-- 新增预约 -->
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.Appointment"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO appointment (
+        user_id,
+        slot_id,
+        package_id,
+        status,
+        create_time,
+        update_time,
+        deleted
+        )
+        VALUES (
+        #{userId},
+        #{slotId},
+        #{packageId},
+        #{status}, NOW(), NOW(), 0
+        )
+    </insert>
+
+
+    <!--   取消预约:user_id 必须进入 WHERE,这样用户 A 无法操作用户 B 的预约。 -->
+    <update id="cancel">
+        UPDATE appointment
+        SET
+        status = '已取消',
+        update_time = NOW()
+
+        WHERE id = #{id}
+        AND user_id = #{userId}
+        AND deleted = 0
+        AND status IN ('待确认', '已确认')
+
+    </update>
+
+    <!-- 管理端 4 表联查预约列表 -->
+    <select id="selectAdminAppointments"
+            resultType="com.example.eldercare.admin.vo.AdminAppointmentVO">
+        SELECT
+        a.id,
+        a.user_id            AS userId,
+        u.phone              AS phone,
+        u.real_name          AS realName,
+        a.package_id         AS packageId,
+        ap.name              AS packageName,
+        a.slot_id            AS slotId,
+        s.appoint_date       AS appointDate,
+        s.time_range         AS timeRange,
+        a.status             AS status,
+        a.report_url         AS reportUrl,
+        a.original_filename  AS originalFilename,
+        a.report_upload_time AS reportUploadTime,
+        a.upload_admin_id    AS uploadAdminId,
+        a.create_time        AS createTime
+        FROM appointment a
+        INNER JOIN user u ON u.id = a.user_id AND u.deleted = 0
+        INNER JOIN appointment_package ap ON ap.id = a.package_id AND ap.deleted = 0
+        INNER JOIN appointment_slot s ON s.id = a.slot_id AND s.deleted = 0
+        <where>
+            a.deleted = 0
+            <if test="phone != null and phone != ''">
+                AND u.phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="packageId != null">
+                AND a.package_id = #{packageId}
+            </if>
+            <if test="appointDate != null">
+                AND s.appoint_date = #{appointDate}
+            </if>
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY s.appoint_date DESC, s.time_range DESC, a.id DESC
+    </select>
+
+    <!-- 管理端更新状态 -->
+    <update id="updateStatus">
+        UPDATE appointment
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <!-- 上传体检报告并自动将状态置为 '已完成' -->
+    <update id="updateReportInfo">
+        UPDATE appointment
+        SET
+        report_url = #{reportUrl},
+        original_filename = #{originalFilename},
+        report_upload_time = #{reportUploadTime},
+        upload_admin_id = #{uploadAdminId},
+        status = '已完成',
+        update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+</mapper>

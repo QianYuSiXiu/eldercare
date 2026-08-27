@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.HealthGuidanceMapper">
+
+    <select id="selectById"
+            parameterType="java.lang.Long"
+            resultType="com.example.eldercare.entity.HealthGuidance">
+        SELECT
+        id,
+        user_id,
+        type,
+        indicator,
+        content,
+        is_read,
+        create_time,
+        update_time,
+        deleted
+        FROM health_guidance
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.HealthGuidance"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO health_guidance (
+            user_id,
+            type,
+            indicator,
+            content,
+            is_read,
+            deleted,
+            create_time,
+            update_time
+        ) VALUES (
+            #{userId},
+            #{type},
+            #{indicator},
+            #{content},
+            0,
+            0,
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+</mapper>

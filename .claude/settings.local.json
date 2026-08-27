@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($mvn = Get-Command mvn -ErrorAction SilentlyContinue; if \\($mvn\\) { \"mvn found: \" + $mvn.Source; mvn -v } else { \"mvn NOT found\" })",
+      "PowerShell($repo = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\ai\"; if \\(Test-Path $repo\\) { Get-ChildItem $repo -Directory | Select-Object Name } else { \"no spring-ai in .m2\" })",
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\ai\\\\spring-ai-client-chat\\\\2.0.0\\\\spring-ai-client-chat-2.0.0.jar\"; javap -cp $jar \"org.springframework.ai.chat.client.ChatClient`$ChatClientRequestSpec\" 2>&1)",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\ai\\\\spring-ai-client-chat\\\\2.0.0\\\\spring-ai-client-chat-2.0.0.jar\"; javap -cp $jar \"org.springframework.ai.chat.client.ChatClient`$StreamResponseSpec\" 2>&1; \"=== CallResponseSpec ===\"; javap -cp $jar \"org.springframework.ai.chat.client.ChatClient`$CallResponseSpec\" 2>&1)",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\ai\\\\spring-ai-autoconfigure-model-openai\\\\2.0.0\\\\spring-ai-autoconfigure-model-openai-2.0.0.jar\"; javap -cp $jar \"org.springframework.ai.model.openai.autoconfigure.OpenAiChatProperties\" 2>&1; echo \"=== Options ===\"; javap -cp $jar \"org.springframework.ai.model.openai.autoconfigure.OpenAiChatProperties`$Options\" 2>&1)",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\ai\\\\spring-ai-autoconfigure-model-openai\\\\2.0.0\\\\spring-ai-autoconfigure-model-openai-2.0.0.jar\"; javap -cp $jar -constants \"org.springframework.ai.model.openai.autoconfigure.OpenAiChatProperties\" 2>&1 | Select-String \"CONFIG_PREFIX\"; echo \"=== AbstractOpenAiProperties ===\"; javap -cp $jar \"org.springframework.ai.model.openai.autoconfigure.AbstractOpenAiProperties\" 2>&1)",
+      "PowerShell(New-Item *)",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\ai\\\\spring-ai-model\\\\2.0.0\\\\spring-ai-model-2.0.0.jar\"; javap -cp $jar \"org.springframework.ai.chat.messages.UserMessage\" 2>&1; echo \"=== AssistantMessage ===\"; javap -cp $jar \"org.springframework.ai.chat.messages.AssistantMessage\" 2>&1; echo \"=== SystemMessage ===\"; javap -cp $jar \"org.springframework.ai.chat.messages.SystemMessage\" 2>&1)",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\data\\\\spring-data-redis\\\\4.1.0\\\\spring-data-redis-4.1.0.jar\"; javap -cp $jar \"org.springframework.data.redis.serializer.RedisSerializer\" 2>&1 | Select-String \"json\")",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\data\\\\spring-data-redis\\\\4.1.0\\\\spring-data-redis-4.1.0.jar\"; javap -cp $jar -c \"org.springframework.data.redis.serializer.RedisSerializer\" 2>&1 | Select-String -Context 0,8 \"public static org.springframework.data.redis.serializer.RedisSerializer<java.lang.Object> json\")",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\data\\\\spring-data-redis\\\\4.1.0\\\\spring-data-redis-4.1.0.jar\"; javap -p -c -cp $jar \"org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer\" 2>&1 | Select-String -Context 0,40 \"public static org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer create\")",
+      "PowerShell(mvn *)",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\data\\\\spring-data-redis\\\\4.1.0\\\\spring-data-redis-4.1.0.jar\"; javap -p -cp $jar \"org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer\" 2>&1 | Select-String \"defaultType|TypeResolver|activateDefaultTyping|PolymorphicType|Jackson2JsonRedisSerializer\")",
+      "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\data\\\\spring-data-redis\\\\4.1.0\\\\spring-data-redis-4.1.0.jar\"; javap -p -c -cp $jar \"org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer\" 2>&1 | Select-String -Context 2,20 \"newTypeResolver\")",
+      "PowerShell(npm *)"
+    ]
+  }
+}

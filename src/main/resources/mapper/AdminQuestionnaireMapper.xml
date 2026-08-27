@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.eldercare.mapper.AdminQuestionnaireMapper">
+
+    <sql id="Base_Column_List">
+        id,
+        title,
+        description,
+        status,
+        total_score,
+        pass_score,
+        grade_rules,
+        create_time,
+        update_time,
+        deleted
+    </sql>
+
+    <!-- 问卷列表 -->
+    <select id="selectList"
+            resultType="com.example.eldercare.entity.Questionnaire">
+
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM questionnaire
+        WHERE deleted = 0
+        ORDER BY create_time DESC
+
+    </select>
+
+    <!-- 查询单个问卷 -->
+    <select id="selectById"
+            resultType="com.example.eldercare.entity.Questionnaire">
+
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM questionnaire
+        WHERE id = #{id}
+        AND deleted = 0
+
+    </select>
+
+    <!-- 新增问卷 -->
+    <insert id="insert"
+            parameterType="com.example.eldercare.entity.Questionnaire"
+            useGeneratedKeys="true"
+            keyProperty="id">
+
+        INSERT INTO questionnaire (
+        title,
+        description,
+        status,
+        total_score,
+        pass_score,
+        grade_rules,
+        deleted
+        )
+        VALUES (
+        #{title},
+        #{description},
+        #{status},
+        #{totalScore},
+        #{passScore},
+        #{gradeRules},
+        0
+        )
+
+    </insert>
+
+    <!-- 修改问卷 -->
+    <update id="update"
+            parameterType="com.example.eldercare.entity.Questionnaire">
+
+        UPDATE questionnaire
+        SET
+        title = #{title},
+        description = #{description},
+        status = #{status},
+        total_score = #{totalScore},
+        pass_score = #{passScore},
+        grade_rules = #{gradeRules},
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+
+    </update>
+
+    <!-- 逻辑删除 -->
+    <update id="deleteById">
+
+        UPDATE questionnaire
+        SET
+        deleted = 1,
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+
+    </update>
+
+    <!-- 重新统计计分题满分 -->
+    <select id="sumQuestionMaxScore"
+            resultType="java.lang.Integer">
+
+        SELECT
+        COALESCE(SUM(max_score), 0)
+        FROM question
+        WHERE questionnaire_id = #{questionnaireId}
+        AND score_mode = '计分'
+        AND deleted = 0
+
+    </select>
+
+    <!-- 更新问卷总分 -->
+    <update id="updateTotalScore">
+
+        UPDATE questionnaire
+        SET
+        total_score = #{totalScore},
+        update_time = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+
+    </update>
+
+</mapper>
