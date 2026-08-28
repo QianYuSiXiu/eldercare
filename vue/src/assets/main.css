@@ -10,6 +10,18 @@
   --eldercare-card: #ffffff;
   --eldercare-border: #eaf0f7;
   --eldercare-shadow: 0 12px 28px rgba(33, 52, 93, 0.08);
+
+  /* ===== 适老化：覆盖 Vant 4 CSS 变量（字号 / 触控尺寸放大） ===== */
+  /* 面向老年用户，整体字号上调，触控目标 ≥ 48px，降低误触与看不清 */
+  --van-font-size-md: 17px;
+  --van-font-size-lg: 19px;
+  --van-button-default-height: 52px;
+  --van-button-small-height: 40px;
+  --van-cell-font-size: 17px;
+  --van-cell-vertical-padding: 14px;
+  --van-field-label-color: var(--eldercare-text);
+  --van-tabbar-item-font-size: 14px;
+  --van-tabbar-item-active-color: var(--eldercare-primary);
 }
 
 * {
@@ -311,4 +323,58 @@ select {
   .quick-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ============================================================
+ * 适老化与 Android 适配增强（Hybrid 阶段 2）
+ * ============================================================ */
+
+/* 1. 根字号适度放大：让 rem 类组件（Element Plus）在会员端也更大 */
+html {
+  font-size: 17px;
+}
+
+/* 2. 刘海屏 / 挖孔屏安全区适配：
+ *    防止关键内容被状态栏或底部手势条遮挡（Android 全屏 WebView 场景） */
+.page-container {
+  padding-top: calc(18px + env(safe-area-inset-top));
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  padding-left: calc(16px + env(safe-area-inset-left));
+  padding-right: calc(16px + env(safe-area-inset-right));
+}
+
+/* 3. 触控目标放大：保证所有可点元素满足老年友好最小触控高度 */
+.van-button {
+  min-height: 48px;
+}
+.van-button--small {
+  min-height: 38px;
+}
+
+/* 4. 输入框更大、更清晰 */
+.van-field__control {
+  font-size: 18px !important;
+  caret-color: var(--eldercare-primary);
+}
+
+/* 5. 底部导航高度加大，图标与文字更易识别 */
+.van-tabbar {
+  height: 66px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.van-tabbar-item__icon {
+  font-size: 24px !important;
+}
+
+/* 6. 正文与标题提升可读性 */
+.page-header h2 {
+  font-size: 24px;
+}
+.panel {
+  line-height: 1.7;
+}
+
+/* 7. 减少误触：给卡片点击项预留足够间距 */
+.action-item {
+  min-height: 76px;
 }

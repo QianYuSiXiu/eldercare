@@ -16,7 +16,8 @@
       "PowerShell(mvn *)",
       "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\data\\\\spring-data-redis\\\\4.1.0\\\\spring-data-redis-4.1.0.jar\"; javap -p -cp $jar \"org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer\" 2>&1 | Select-String \"defaultType|TypeResolver|activateDefaultTyping|PolymorphicType|Jackson2JsonRedisSerializer\")",
       "PowerShell($jar = \"$env:USERPROFILE\\\\.m2\\\\repository\\\\org\\\\springframework\\\\data\\\\spring-data-redis\\\\4.1.0\\\\spring-data-redis-4.1.0.jar\"; javap -p -c -cp $jar \"org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer\" 2>&1 | Select-String -Context 2,20 \"newTypeResolver\")",
-      "PowerShell(npm *)"
+      "PowerShell(npm *)",
+      "PowerShell($apk = \"E:\\\\java\\\\养老院系统\\\\Android\\\\app\\\\build\\\\outputs\\\\apk\\\\debug\\\\app-debug.apk\"; if \\(Test-Path $apk\\) { \"APK 已生成：\"; Get-Item $apk | Select-Object Name, @{N='大小\\(MB\\)';E={[math]::Round\\($_.Length/1MB,2\\)}}, LastWriteTime } else { \"APK 未找到\" })"
     ]
   }
 }

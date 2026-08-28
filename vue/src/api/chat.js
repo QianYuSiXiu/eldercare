@@ -1,7 +1,5 @@
-import request from '@/utils/request'
+import request, { BASE_URL } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
-
-const BASE_URL = 'http://127.0.0.1:8080'
 
 export function createChatSession() {
   return request.post('/api/member/chat/sessions')

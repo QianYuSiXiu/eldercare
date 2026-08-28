@@ -3,8 +3,15 @@ import { showToast } from 'vant'
 import { useUserStore } from '@/stores/user'
 import router from '@/router'
 
+// Hybrid 关键：后端接口基础地址需按运行环境动态判定。
+// - Android WebView 以 file:// 协议加载本地资源，模拟器访问宿主机后端
+//   必须走 NAT 网关 10.0.2.2（模拟器里的 127.0.0.1 是手机自身，不是电脑）；
+// - 浏览器开发环境仍走 127.0.0.1。
+// 通过 location.protocol 运行时判断，一套代码双端通用。
+export const BASE_URL = location.protocol === 'file:' ? 'http://10.0.2.2:8080' : 'http://127.0.0.1:8080'
+
 const service = axios.create({
-  baseURL: 'http://127.0.0.1:8080',
+  baseURL: BASE_URL,
   timeout: 10000,
 })
 
@@ -57,7 +64,7 @@ service.interceptors.response.use(
       isRefreshing = true
 
       try {
-        const refreshResponse = await axios.post('http://127.0.0.1:8080/api/auth/refresh', {
+        const refreshResponse = await axios.post(`${BASE_URL}/api/auth/refresh`, {
           refreshToken: userStore.refreshToken,
         }, {
           headers: {

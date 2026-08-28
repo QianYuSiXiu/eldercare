@@ -1,0 +1,1 @@
+import{C as e,E as t,Et as n,N as r,P as i,Y as a,Z as o,w as s,x as c}from"./use-global-config-MItURfY3.js";var l=n([String,Object,Function]),u={Close:t},d={Close:t,SuccessFilled:a,InfoFilled:r,WarningFilled:o,CircleCloseFilled:s},f={primary:r,success:a,warning:o,error:s,info:r},p={validating:i,success:c,error:e};export{l as a,p as i,d as n,f as r,u as t};

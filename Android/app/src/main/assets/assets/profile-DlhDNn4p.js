@@ -1,0 +1,1 @@
+import{n as e}from"./request-CsKfVjPc.js";function t(){return e.get(`/api/member/profile`)}function n(t){return e.put(`/api/member/profile`,t)}function r(t){return e.put(`/api/member/profile/password`,t)}export{r as n,n as r,t};

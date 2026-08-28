@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- 养老院温暖主题色：松石绿（护眼、健康），与 Vue 端视觉统一 -->
+    <color name="primary">#4A8BFF</color>
+    <color name="primary_dark">#2D6EE8</color>
+    <color name="primary_light">#EDF5FF</color>
+
+    <color name="text_main">#1F2A37</color>
+    <color name="text_secondary">#7C8AA5</color>
+    <color name="bg_page">#F3F7FB</color>
+</resources>

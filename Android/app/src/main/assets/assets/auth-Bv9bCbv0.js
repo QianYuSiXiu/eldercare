@@ -1,0 +1,1 @@
+import{n as e}from"./request-CsKfVjPc.js";function t(t){return e.post(`/api/auth/login`,t)}function n(t){return e.post(`/api/auth/register`,t)}function r(t){return e.post(`/api/auth/reset-password`,t)}function i(){return e.post(`/api/auth/logout`)}function a(){return e.get(`/api/member/profile`)}export{r as a,n as i,t as n,i as r,a as t};

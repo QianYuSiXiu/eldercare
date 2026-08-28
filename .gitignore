@@ -31,3 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+# Android 临时与编译文件忽略
+Android/.gradle/
+Android/build/
+Android/app/build/
+Android/*.iml
+Android/.idea/
+Android/local.properties
+Android/.cxx/
+Android/captures/

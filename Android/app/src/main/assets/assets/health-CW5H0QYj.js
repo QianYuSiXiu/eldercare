@@ -1,0 +1,1 @@
+import{n as e}from"./request-CsKfVjPc.js";function t(t){return e.post(`/api/member/health`,t)}function n(){return e.get(`/api/member/health`)}function r(){return e.get(`/api/member/health/trend`)}export{r as n,n as r,t};

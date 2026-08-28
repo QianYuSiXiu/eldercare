@@ -1,0 +1,22 @@
+# ================= Android 忽略规则 =================
+.gradle/
+build/
+app/build/
+*.iml
+.idea/
+local.properties
+.cxx/
+captures/
+.externalNativeBuild/
+.navigation/
+
+# ================= Node / 前端忽略规则 =================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ================= Java 后端忽略规则 =================
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
