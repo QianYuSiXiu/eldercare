@@ -1,0 +1,10 @@
+.git
+.gitignore
+.idea
+.vscode
+
+vue/node_modules
+vue/dist
+
+
+*.log

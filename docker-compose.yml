@@ -1,0 +1,195 @@
+services:
+
+  # ============================================================
+  # MySQL
+  # ============================================================
+  mysql:
+    image: mysql:8.0
+    container_name: eldercare-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: eldercare
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+
+    ports:
+      - "3308:3306"
+
+    volumes:
+      # MySQL 数据持久化
+      - eldercare_mysql_data:/var/lib/mysql
+
+      # 初始化数据库脚本
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-uroot",
+          "-p${MYSQL_PASSWORD}"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - eldercare-network
+
+
+  # ============================================================
+  # Redis
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: eldercare-redis
+    restart: unless-stopped
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      # Redis AOF 数据持久化
+      - eldercare_redis_data:/data
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "redis-cli",
+          "ping"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - eldercare-network
+
+
+  # ============================================================
+  # Spring Boot Backend
+  # ============================================================
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: eldercare-backend
+    restart: unless-stopped
+
+    environment:
+      # -------------------------
+      # MySQL
+      # -------------------------
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USERNAME: ${MYSQL_USERNAME:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      # -------------------------
+      # Redis
+      # -------------------------
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+
+      # -------------------------
+      # JWT
+      # -------------------------
+      JWT_SECRET: ${JWT_SECRET}
+
+      # -------------------------
+      # SiliconFlow / Spring AI
+      # -------------------------
+      SILICONFLOW_BASE_URL: ${SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
+      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY}
+
+    expose:
+      - "8080"
+
+    volumes:
+      # ========================================================
+      # 报告文件持久化
+      #
+      # 宿主机：
+      # ./data/upload
+      #
+      # 容器：
+      # /app/data/upload
+      #
+      # 后端代码：
+      # System.getProperty("user.dir")
+      #       ↓
+      # /app
+      #
+      # 最终：
+      # /app/data/upload/report/yyyyMM/*.pdf
+      #       ↓
+      # 宿主机 ./data/upload/report/yyyyMM/*.pdf
+      # ========================================================
+      - ./data/upload:/app/data/upload
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    networks:
+      - eldercare-network
+
+
+  # ============================================================
+  # Vue3 + Nginx Frontend
+  # ============================================================
+  frontend:
+    build:
+      context: ./vue
+      dockerfile: Dockerfile
+
+    container_name: eldercare-frontend
+    restart: unless-stopped
+
+    ports:
+      - "8082:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - eldercare-network
+
+
+# ==============================================================
+# Docker Volumes
+# ==============================================================
+volumes:
+
+  # MySQL 数据
+  eldercare_mysql_data:
+    name: eldercare-system_eldercare_mysql_data
+
+  # Redis 数据
+  eldercare_redis_data:
+    name: eldercare-system_eldercare_redis_data
+
+
+# ==============================================================
+# Docker Network
+# ==============================================================
+networks:
+
+  eldercare-network:
+    name: eldercare-system_default
+    driver: bridge

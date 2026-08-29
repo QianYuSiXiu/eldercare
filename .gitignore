@@ -42,3 +42,8 @@ Android/.idea/
 Android/local.properties
 Android/.cxx/
 Android/captures/
+
+
+# 敏感文件
+.env
+
